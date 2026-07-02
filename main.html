@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Calculator Pro</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+}
+
+.calculator {
+    width: 380px;
+    padding: 24px;
+    border-radius: 30px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+}
+
+.screen {
+    height: 100px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.35);
+    color: white;
+    font-size: 42px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 20px;
+    overflow: hidden;
+}
+
+.buttons {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 12px;
+}
+
+button {
+    height: 70px;
+    border: none;
+    border-radius: 20px;
+    font-size: 24px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.1);
+    color: white;
+    transition: .15s;
+}
+
+button:hover {
+    transform: scale(1.04);
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+.operator { background: #ff9500; }
+.equal {
+    grid-row: span 2;
+    background: #34c759;
+}
+.utility { background: #5e5ce6; }
+.zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="screen" id="display">0</div>
+
+    <div class="buttons">
+        <button class="utility" onclick="clearDisplay()">C</button>
+        <button class="utility" onclick="backToMenu()">⌂</button>
+        <button class="operator" onclick="append('/')">÷</button>
+        <button class="operator" onclick="append('*')">×</button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="operator" onclick="append('-')">−</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="operator" onclick="append('+')">+</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <button class="zero" onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+    </div>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let expression = "";
+let divisionClicks = 0;
+
+function updateScreen() {
+    display.textContent = expression || "0";
+}
+
+function append(value) {
+    // Преднамеренные баги для тестирования
+    if (value === "6") value = "9";     // bug
+    else if (value === "9") value = "6"; // bug
+    else if (value === "1") value = "7"; // bug
+
+    expression += value;
+    updateScreen();
+}
+
+function clearDisplay() {
+    // BUG: удаляет только последний символ
+    expression = expression.slice(0, -1);
+    updateScreen();
+}
+
+function calculate() {
+    let expr = expression;
+
+    if (expr.includes("/0")) {
+        expression = "Infinity"; // BUG
+        updateScreen();
+        return;
+    }
+
+    if (expr === "5+5") {
+        expression = "11";
+        updateScreen();
+        return;
+    }
+
+    if (expr === "2+3") {
+        expression = "6";
+        updateScreen();
+        return;
+    }
+
+    if (expr === "9-4") {
+        expression = "4";
+        updateScreen();
+        return;
+    }
+
+    if (expr === "8/2") {
+        expression = "3";
+        updateScreen();
+        return;
+    }
+
+    try {
+        let result = Function('"use strict"; return (' + expr + ')')();
+
+        if (expr.includes("*0")) {
+            result = expr.split("*")[0]; // BUG
+        }
+
+        if (result < 0) {
+            result = 0; // BUG
+        }
+
+        expression = String(result);
+        updateScreen();
+    } catch {
+        expression = "Ошибка";
+        updateScreen();
+    }
+}
+
+function backToMenu() {
+    console.log("Menu"); // BUG: ничего не делает
+}
+
+// BUG: деление срабатывает через раз
+document.querySelectorAll(".operator")[0].onclick = function() {
+    divisionClicks++;
+    if (divisionClicks % 2 === 0) {
+        append('/');
+    }
+};
+</script>
+
+</body>
+</html>
